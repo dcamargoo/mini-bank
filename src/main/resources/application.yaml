@@ -1,3 +1,10 @@
 spring:
   application:
     name: mini-bank
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  datasource:
+    url: jdbc:postgresql://localhost:5432/minibank
+    username: minibank
+    password: minibank
