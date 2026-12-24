@@ -3,13 +3,12 @@ package com.github.mini_bank.controller;
 import com.github.mini_bank.dto.request.AccountRequestDTO;
 import com.github.mini_bank.dto.request.ChangePasswordRequestDTO;
 import com.github.mini_bank.dto.response.AccountResponseDTO;
+import com.github.mini_bank.dto.response.BalanceResponseDTO;
 import com.github.mini_bank.service.AccountService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/v1/accounts")
@@ -34,7 +33,7 @@ public class AccountController {
 
     // (TODO: virar /me com o token)
     @GetMapping("/{id}/balance")
-    public ResponseEntity<BigDecimal> getBalance(@PathVariable Long id) {
+    public ResponseEntity<BalanceResponseDTO> getBalance(@PathVariable Long id) {
         return ResponseEntity.ok(accountService.getBalance(id));
     }
 

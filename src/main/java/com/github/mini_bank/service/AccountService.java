@@ -3,6 +3,7 @@ package com.github.mini_bank.service;
 import com.github.mini_bank.dto.request.AccountRequestDTO;
 import com.github.mini_bank.dto.request.ChangePasswordRequestDTO;
 import com.github.mini_bank.dto.response.AccountResponseDTO;
+import com.github.mini_bank.dto.response.BalanceResponseDTO;
 import com.github.mini_bank.entity.Account;
 import com.github.mini_bank.exception.BusinessRuleException;
 import com.github.mini_bank.exception.ConflictException;
@@ -11,7 +12,6 @@ import com.github.mini_bank.exception.ResourceNotFoundException;
 import com.github.mini_bank.repository.AccountRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.math.BigDecimal;
 import java.security.SecureRandom;
 
 @Service
@@ -47,10 +47,8 @@ public class AccountService {
     }
 
     @Transactional(readOnly = true)
-    public BigDecimal getBalance(Long id){
-        Account account = findAccount(id);
-        BigDecimal balance = account.getBalance();
-        return balance;
+    public BalanceResponseDTO getBalance(Long id){
+        return BalanceResponseDTO.from(findAccount(id));
     }
 
     @Transactional
@@ -62,11 +60,11 @@ public class AccountService {
         String requestNewPassword = request.newPassword();
 
         if(!currentPassword.equals(requestCurrentPassword)){
-            throw new BusinessRuleException("Current password is incorrect");
+            throw new InvalidPasswordException("Current password is incorrect");
         }
 
         if(currentPassword.equals(requestNewPassword)){
-            throw new InvalidPasswordException("New password must be different from the current one");
+            throw new BusinessRuleException("New password must be different from the current one");
         }
 
         account.setPassword(requestNewPassword);
