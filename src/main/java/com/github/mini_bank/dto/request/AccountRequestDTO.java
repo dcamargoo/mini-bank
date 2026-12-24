@@ -8,7 +8,7 @@ import org.hibernate.validator.constraints.br.CPF;
 public record AccountRequestDTO(
 
         @NotBlank(message = "Name is required")
-        @Size(max = 100, message = "Name must have at most 100 characters")
+        @Size(max = 100, message = "Name must have at most {max} characters")
         String name,
 
         @NotBlank(message = "CPF is required")
@@ -17,7 +17,7 @@ public record AccountRequestDTO(
         String documentId,
 
         @NotBlank(message = "Password is required")
-        @Size(min = 8, max = 72, message = "Password must have between 8 and 72 characters")
+        @Size(min = 8, max = 72, message = "Password must have between {min} and {max} characters")
         String password
 
 ) {
