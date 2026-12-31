@@ -5,6 +5,10 @@ spring:
     hibernate:
       ddl-auto: validate
   datasource:
-    url: jdbc:postgresql://localhost:5432/minibank
+    url: jdbc:postgresql://localhost:5433/minibank
     username: minibank
     password: minibank
+  data:
+    web:
+      pageable:
+        max-page-size: 100

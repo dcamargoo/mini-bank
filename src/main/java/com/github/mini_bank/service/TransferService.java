@@ -5,10 +5,15 @@ import com.github.mini_bank.dto.response.TransferResponseDTO;
 import com.github.mini_bank.dto.response.TransferResult;
 import com.github.mini_bank.entity.Account;
 import com.github.mini_bank.entity.Transfer;
+import com.github.mini_bank.enums.TransferType;
 import com.github.mini_bank.exception.BusinessRuleException;
 import com.github.mini_bank.exception.ResourceNotFoundException;
 import com.github.mini_bank.repository.AccountRepository;
 import com.github.mini_bank.repository.TransferRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -68,6 +73,27 @@ public class TransferService {
         Transfer savedTransfer = transferRepository.save(transfer);
 
         return new TransferResult(TransferResponseDTO.from(savedTransfer), true);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<TransferResponseDTO> list(Long accountId, TransferType type, Pageable pageable) {
+        if (!accountRepository.existsById(accountId)) {
+            throw new ResourceNotFoundException("Account %d is not registered".formatted(accountId));
+        }
+
+        Pageable sorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+                Sort.by("transferDate").descending());
+
+        Page<Transfer> transfers;
+        if (type == null) {
+            transfers = transferRepository.findByOriginIdOrRecipientId(accountId, accountId, sorted);
+        } else if (type == TransferType.SENT) {
+            transfers = transferRepository.findByOriginId(accountId, sorted);
+        } else {
+            transfers = transferRepository.findByRecipientId(accountId, sorted);
+        }
+
+        return transfers.map(TransferResponseDTO::from);
     }
 
 }
