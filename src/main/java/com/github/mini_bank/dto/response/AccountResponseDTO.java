@@ -1,7 +1,6 @@
 package com.github.mini_bank.dto.response;
 
 import com.github.mini_bank.entity.Account;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 

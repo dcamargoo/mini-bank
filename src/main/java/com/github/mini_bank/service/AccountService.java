@@ -5,10 +5,7 @@ import com.github.mini_bank.dto.request.ChangePasswordRequestDTO;
 import com.github.mini_bank.dto.response.AccountResponseDTO;
 import com.github.mini_bank.dto.response.BalanceResponseDTO;
 import com.github.mini_bank.entity.Account;
-import com.github.mini_bank.exception.BusinessRuleException;
-import com.github.mini_bank.exception.ConflictException;
-import com.github.mini_bank.exception.InvalidPasswordException;
-import com.github.mini_bank.exception.ResourceNotFoundException;
+import com.github.mini_bank.exception.*;
 import com.github.mini_bank.repository.AccountRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,8 +34,8 @@ public class AccountService {
         account.setAccountNumber(generateAccountNumber());
         account.setPassword(request.password());
 
-        Account saved = accountRepository.save(account);
-        return AccountResponseDTO.from(saved);
+        Account savedAccount = accountRepository.save(account);
+        return AccountResponseDTO.from(savedAccount);
     }
 
     @Transactional(readOnly = true)
@@ -64,7 +61,7 @@ public class AccountService {
         }
 
         if(currentPassword.equals(requestNewPassword)){
-            throw new BusinessRuleException("New password must be different from the current one");
+            throw new InvalidRequestException("New password must be different from the current one");
         }
 
         account.setPassword(requestNewPassword);
